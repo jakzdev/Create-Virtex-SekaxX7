@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtex Generator Selax x7</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #4A148C, #1A237E, #000000);
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            backdrop-filter: blur(10px);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #E1BEE7;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(225, 190, 231, 0.5);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #B39DDB;
+            font-weight: bold;
+        }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #5E35B1;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        textarea::placeholder {
+            color: #B0BEC5;
+        }
+
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .create-btn {
+            background: linear-gradient(45deg, #7B1FA2, #4527A0);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(123, 31, 162, 0.4);
+            font-weight: bold;
+        }
+
+        .create-btn:hover {
+            background: linear-gradient(45deg, #8E24AA, #512DA8);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(123, 31, 162, 0.6);
+        }
+
+        .create-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            border: 1px solid #3949AB;
+            display: none;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        /* Custom Scrollbar Styling */
+        .result-container::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .result-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .result-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #7B1FA2, #4527A0);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result-container::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #8E24AA, #512DA8);
+        }
+
+        .result-text {
+            font-size: 16px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            min-height: 50px;
+            white-space: pre-wrap;
+        }
+
+        .action-buttons {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .secondary-btn {
+            background: #5E35B1;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            margin: 0 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .secondary-btn:hover {
+            background: #7E57C2;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #E1BEE7;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            color: #78909C;
+            font-size: 14px;
+        }
+
+        .dialog-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dialog-box {
+            background: linear-gradient(135deg, #4A148C, #1A237E);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stats {
+            text-align: center;
+            margin: 10px 0;
+            color: #B39DDB;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Create Teks Virtex</h1>
+        
+        <div class="form-group">
+            <label for="textInput">Isi pesan yang di Create:</label>
+            <textarea id="textInput" placeholder="Masukkan teks yang ingin diubah menjadi Virtex..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="textCount">Jumlah Teks (1-1000):</label>
+            <input type="number" id="textCount" value="100" min="1" max="1000">
+        </div>
+
+        <div class="stats">
+            <span id="charCount">0 karakter</span> | 
+            <span id="estimatedTime">Perkiraan waktu: 0 detik</span>
+        </div>
+
+        <div class="button-group">
+            <button class="create-btn" onclick="createVirtex()">Create Virtex</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Sedang memproses Virtex...</p>
+            <p id="progressText">Membuat 0 dari 0</p>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <h3>Hasil Virtex:</h3>
+            <div class="stats">
+                <span id="resultStats">Total: 0 teks</span>
+            </div>
+            <div class="result-text" id="resultText"></div>
+            <div class="action-buttons">
+                <button class="secondary-btn" onclick="copyToClipboard()">Salin Teks</button>
+                <button class="secondary-btn" onclick="shareToWhatsApp()">Kirim ke WhatsApp</button>
+                <button class="secondary-btn" onclick="clearResult()">Buat Baru</button>
+                <button class="secondary-btn" onclick="exportToFile()">Export ke File</button>
+            </div>
+        </div>
+
+        <div class="copyright">
+            Copyright By @selax x7
+        </div>
+    </div>
+
+    <div class="dialog-overlay" id="dialogOverlay">
+        <div class="dialog-box">
+            <h3 id="dialogTitle">Pesan Dialog</h3>
+            <p id="dialogMessage">Ini adalah pesan dialog</p>
+            <button class="secondary-btn" onclick="closeDialog()" style="margin-top: 15px;">Tutup</button>
+        </div>
+    </div>
+
+    <audio id="backgroundSound" loop>
+        <source src="https://www.dropbox.com/scl/fi/7q3v189vznpnz23xg4zpq/SaveTik.co_7504531239617957125-hd.mp4?rlkey=m3h1mp8fokabo7sv9txniwa0n&st=q1f3ugl6&dl=0" type="audio/mpeg">
+        Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <script>
+        let currentVirtex = '';
+        let isProcessing = false;
+
+        function showDialog(title, message) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            document.getElementById('dialogOverlay').style.display = 'flex';
+        }
+
+        function closeDialog() {
+            document.getElementById('dialogOverlay').style.display = 'none';
+        }
+
+        // Update character count and estimated time
+        document.getElementById('textInput').addEventListener('input', function() {
+            const charCount = this.value.length;
+            const textCount = parseInt(document.getElementById('textCount').value);
+            document.getElementById('charCount').textContent = charCount + ' karakter';
+            
+            // Estimate processing time (0.1ms per character per text)
+            const estimatedTime = Math.max(1, Math.round((charCount * textCount * 0.1) / 1000));
+            document.getElementById('estimatedTime').textContent = 'Perkiraan waktu: ' + estimatedTime + ' detik';
+        });
+
+        document.getElementById('textCount').addEventListener('input', function() {
+            const charCount = document.getElementById('textInput').value.length;
+            const textCount = parseInt(this.value);
+            
+            // Estimate processing time
+            const estimatedTime = Math.max(1, Math.round((charCount * textCount * 0.1) / 1000));
+            document.getElementById('estimatedTime').textContent = 'Perkiraan waktu: ' + estimatedTime + ' detik';
+        });
+
+        function createVirtex() {
+            if (isProcessing) {
+                showDialog('Peringatan', 'Sedang memproses, tunggu sebentar...');
+                return;
+            }
+
+            const textInput = document.getElementById('textInput').value;
+            const textCount = parseInt(document.getElementById('textCount').value);
+
+            if (!textInput.trim()) {
+                showDialog('Peringatan', 'Silakan masukkan teks terlebih dahulu!');
+                return;
+            }
+
+            if (textCount < 1 || textCount > 1000) {
+                showDialog('Peringatan', 'Jumlah teks harus antara 1-1000!');
+                return;
+            }
+
+            isProcessing = true;
+            
+            // Tampilkan loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultContainer').style.display = 'none';
+            document.getElementById('progressText').textContent = 'Mempersiapkan...';
+
+            // Gunakan setTimeout untuk memberikan waktu browser merender loading
+            setTimeout(() => {
+                try {
+                    // Proses pembuatan virtex dengan progress update
+                    let result = '';
+                    let progressInterval = setInterval(() => {
+                        const progress = Math.min(95, Math.floor((result.length / (textInput.length * textCount)) * 100));
+                        document.getElementById('progressText').textContent = 
+                            `Memproses... ${progress}% (Membuat ${Math.floor(result.length / textInput.length)} dari ${textCount})`;
+                    }, 100);
+
+                    // Gunakan chunk processing untuk menghindari blocking UI
+                    setTimeout(() => {
+                        currentVirtex = processTextToVirtex(textInput, textCount);
+                        clearInterval(progressInterval);
+                        
+                        // Sembunyikan loading, tampilkan hasil
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('resultText').textContent = currentVirtex;
+                        document.getElementById('resultContainer').style.display = 'block';
+                        document.getElementById('resultStats').textContent = 
+                            `Total: ${textCount} teks | ${currentVirtex.length} karakter`;
+
+                        // Putar suara (opsional)
+                        try {
+                            const audio = document.getElementById('backgroundSound');
+                            audio.play().catch(e => console.log('Autoplay dicehalang:', e));
+                        } catch (error) {
+                            console.log('Error memutar audio:', error);
+                        }
+
+                        showDialog('Berhasil', `Virtex berhasil dibuat! Total ${textCount} teks.`);
+                        isProcessing = false;
+                    }, 100);
+                    
+                } catch (error) {
+                    document.getElementById('loading').style.display = 'none';
+                    showDialog('Error', 'Terjadi kesalahan: ' + error.message);
+                    isProcessing = false;
+                }
+            }, 50);
+        }
+
+        function processTextToVirtex(text, count) {
+            let result = '';
+            const patterns = [
+                (char, index) => index % 3 === 0 ? char.toUpperCase() : char.toLowerCase(),
+                (char, index) => index % 4 === 0 ? char.toUpperCase() : char.toLowerCase(),
+                (char, index) => index % 5 === 0 ? char.toUpperCase() : char.toLowerCase(),
+                (char, index) => index % 2 === 0 ? char.toUpperCase() : char.toLowerCase()
+            ];
+            
+            for (let i = 0; i < count; i++) {
+                const pattern = patterns[i % patterns.length];
+                let virtexText = text.split('').map((char, index) => {
+                    return pattern(char, index);
+                }).join('');
+                
+                // Tambahkan variasi dengan simbol khusus setiap 10 teks
+                if (i % 10 === 0 && i > 0) {
+                    virtexText = '✨ ' + virtexText + ' ✨';
+                }
+                
+                result += `🔮 Virtex ${i + 1}:\n${virtexText}\n\n`;
+            }
+            return result.trim();
+        }
+
+        function copyToClipboard() {
+            if (!currentVirtex) {
+                showDialog('Peringatan', 'Tidak ada teks untuk disalin!');
+                return;
+            }
+
+            // Untuk teks yang sangat panjang, gunakan pendekatan yang lebih baik
+            const textArea = document.createElement('textarea');
+            textArea.value = currentVirtex;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showDialog('Berhasil', 'Teks berhasil disalin ke clipboard!');
+            } catch (err) {
+                showDialog('Error', 'Gagal menyalin teks: ' + err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function shareToWhatsApp() {
+            if (!currentVirtex) {
+                showDialog('Peringatan', 'Tidak ada teks untuk dibagikan!');
+                return;
+            }
+
+            // Untuk teks panjang, potong jika terlalu panjang untuk WhatsApp
+            const maxLength = 2000;
+            const shareText = currentVirtex.length > maxLength 
+                ? currentVirtex.substring(0, maxLength) + '...' 
+                : currentVirtex;
+                
+            const text = encodeURIComponent(shareText);
+            const whatsappUrl = `https://wa.me/?text=${text}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function exportToFile() {
+            if (!currentVirtex) {
+                showDialog('Peringatan', 'Tidak ada teks untuk diexport!');
+                return;
+            }
+
+            const blob = new Blob([currentVirtex], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `virtex-${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showDialog('Berhasil', 'File berhasil diunduh!');
+        }
+
+        function clearResult() {
+            document.getElementById('textInput').value = '';
+            document.getElementById('textCount').value = 100;
+            document.getElementById('resultContainer').style.display = 'none';
+            document.getElementById('charCount').textContent = '0 karakter';
+            document.getElementById('estimatedTime').textContent = 'Perkiraan waktu: 0 detik';
+            currentVirtex = '';
+        }
+
+        // Event listener untuk efek interaktif
+        document.addEventListener('DOMContentLoaded', function() {
+            showDialog('Selamat Datang', 'Selamat menggunakan Virtex Generator! Sekarang bisa membuat hingga 1000 teks sekaligus.');
+        });
+    </script>
+</body>
+</html>
